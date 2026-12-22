@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bookstore - Non-fiction Filters</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 16px; background: #f7f8fa; color: #222; }
+    h1 { margin-bottom: 6px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 12px; background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 20px; align-items: end; }
+    .filter-group { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+    select, input, button { padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+    button { background: #1f6feb; color: #fff; border: none; cursor: pointer; }
+    button.secondary { background: #6e7781; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .card { background: #fff; padding: 14px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .meta { font-size: 13px; color: #555; margin-top: 6px; line-height: 1.5; }
+    #count { margin-bottom: 12px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Non-fiction Bookstore</h1>
+  <p>Filter Non-fiction books by format, language, publication year, and minimum rating.</p>
+
+  <div class="filters">
+    <div class="filter-group">
+      <label for="format">Format</label>
+      <select id="format">
+        <option value="">All Formats</option>
+        <option value="Paperback">Paperback</option>
+        <option value="Hardcover">Hardcover</option>
+        <option value="eBook">eBook</option>
+        <option value="Audiobook">Audiobook</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="language">Language</label>
+      <select id="language">
+        <option value="">All Languages</option>
+        <option value="English">English</option>
+        <option value="Hindi">Hindi</option>
+        <option value="Spanish">Spanish</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="year">Published After (Year)</label>
+      <input id="year" type="number" placeholder="e.g. 2016" />
+    </div>
+
+    <div class="filter-group">
+      <label for="minRating">Min Rating</label>
+      <select id="minRating">
+        <option value="">Any Rating</option>
+        <option value="4.5">4.5+</option>
+        <option value="4.7">4.7+</option>
+        <option value="4.8">4.8+</option>
+      </select>
+    </div>
+
+    <button id="applyBtn">Apply Filters</button>
+    <button id="clearBtn" class="secondary">Clear Filters</button>
+  </div>
+
+  <div id="count">Loading books...</div>
+  <div id="bookList" class="grid"></div>
+
+  <script>
+    async function loadBooks() {
+      const params = new URLSearchParams();
+      const format = document.getElementById('format').value;
+      const language = document.getElementById('language').value;
+      const year = document.getElementById('year').value;
+      const minRating = document.getElementById('minRating').value;
+
+      if (format) params.set('format', format);
+      if (language) params.set('language', language);
+      if (year) params.set('year', year);
+      if (minRating) params.set('minRating', minRating);
+
+      const res = await fetch('/api/books?' + params.toString());
+      const books = await res.json();
+
+      document.getElementById('count').textContent = `Showing ${books.length} book(s)`;
+      const list = document.getElementById('bookList');
+      list.innerHTML = books.map(b => `
+        <div class="card">
+          <h3>${b.title}</h3>
+          <div class="meta">
+            <strong>Author:</strong> ${b.author}<br/>
+            <strong>Format:</strong> ${b.format}<br/>
+            <strong>Language:</strong> ${b.language}<br/>
+            <strong>Year:</strong> ${b.published_year} | <strong>Rating:</strong> ${b.rating}★<br/>
+            <strong>Price:</strong> ₹${b.price}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('applyBtn').addEventListener('click', loadBooks);
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      document.getElementById('format').value = '';
+      document.getElementById('language').value = '';
+      document.getElementById('year').value = '';
+      document.getElementById('minRating').value = '';
+      loadBooks();
+    });
+
+    loadBooks();
+  </script>
+</body>
+</html>
